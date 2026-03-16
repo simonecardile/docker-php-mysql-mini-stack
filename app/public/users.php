@@ -2,50 +2,29 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/db.php';
 require_once __DIR__ . '/../src/helpers.php';
+require_once __DIR__ . '/../src/user_repository.php';
 
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (isPost()) {
     $firstName = trim((string) ($_POST['first_name'] ?? ''));
     $lastName = trim((string) ($_POST['last_name'] ?? ''));
     $email = trim((string) ($_POST['email'] ?? ''));
 
-    if ($firstName === '') {
-        $errors[] = 'First name is required.';
-    }
-
-    if ($lastName === '') {
-        $errors[] = 'Last name is required.';
-    }
-
-    if ($email === '') {
-        $errors[] = 'Email is required.';
-    }
-
-    if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-        $errors[] = 'Email format is invalid.';
-    }
+    $errors = userFormValidate($firstName, $lastName, $email);
 
     if ($errors === []) {
-        $statement = db()->prepare(
-            'INSERT INTO users (first_name, last_name, email) VALUES (:first_name, :last_name, :email)'
-        );
-
-        $statement->execute([
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'email' => $email,
-        ]);
-
-        redirect('/users.php');
+        try {
+            userCreate($firstName, $lastName, $email);
+            redirect('/users.php');
+        } catch (Throwable $e) {
+            $errors[] = 'Unable to create user: ' . $e->getMessage();
+        }
     }
 }
 
-$users = db()
-    ->query('SELECT id, first_name, last_name, email, created_at FROM users ORDER BY id DESC')
-    ->fetchAll();
+$users = userAll();
 ?>
 <!doctype html>
 <html lang="en">
@@ -92,6 +71,7 @@ $users = db()
             border: 1px solid #ddd;
             padding: 10px;
             text-align: left;
+            vertical-align: top;
         }
         .error {
             color: #b00020;
@@ -99,6 +79,26 @@ $users = db()
         }
         .nav a {
             margin-right: 12px;
+        }
+        .actions a,
+        .actions button {
+            margin-right: 8px;
+        }
+        .actions form {
+            display: inline;
+        }
+        .button-link {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid #999;
+            background: #f3f3f3;
+            color: #222;
+            text-decoration: none;
+        }
+        .danger {
+            background: #b00020;
+            border: 1px solid #b00020;
+            color: #fff;
         }
     </style>
 </head>
@@ -146,6 +146,8 @@ $users = db()
             <th>Last name</th>
             <th>Email</th>
             <th>Created at</th>
+            <th>Updated at</th>
+            <th>Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -156,6 +158,15 @@ $users = db()
                 <td><?= h($user['last_name']) ?></td>
                 <td><?= h($user['email']) ?></td>
                 <td><?= h($user['created_at']) ?></td>
+                <td><?= h($user['updated_at']) ?></td>
+                <td class="actions">
+                    <a class="button-link" href="/user-edit.php?id=<?= h((string) $user['id']) ?>">Edit</a>
+
+                    <form method="post" action="/user-delete.php" onsubmit="return confirm('Delete this user?');">
+                        <input type="hidden" name="id" value="<?= h((string) $user['id']) ?>">
+                        <button class="danger" type="submit">Delete</button>
+                    </form>
+                </td>
             </tr>
         <?php endforeach; ?>
         </tbody>
