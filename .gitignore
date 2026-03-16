@@ -1,4 +1,4 @@
 .env
+app/vendor/
 .DS_Store
 Thumbs.db
-app/vendor/
