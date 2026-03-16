@@ -69,3 +69,36 @@ function couponFormValidate(int $userId, string $code, string $amount, string $s
 
     return $errors;
 }
+
+function orderFormValidate(int $userId, ?int $couponId, string $orderNumber, string $total, string $status): array
+{
+    $errors = [];
+
+    if ($userId <= 0) {
+        $errors[] = 'User is required.';
+    }
+
+    if ($couponId !== null && $couponId <= 0) {
+        $errors[] = 'Coupon is invalid.';
+    }
+
+    if ($orderNumber === '') {
+        $errors[] = 'Order number is required.';
+    }
+
+    if ($total === '') {
+        $errors[] = 'Total is required.';
+    }
+
+    if ($total !== '' && !is_numeric($total)) {
+        $errors[] = 'Total must be numeric.';
+    }
+
+    $allowedStatuses = ['pending', 'paid', 'cancelled'];
+
+    if (!in_array($status, $allowedStatuses, true)) {
+        $errors[] = 'Status is invalid.';
+    }
+
+    return $errors;
+}

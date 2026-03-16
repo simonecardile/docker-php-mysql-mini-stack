@@ -40,3 +40,14 @@ function couponCreate(int $userId, string $code, string $amount, string $status)
         'status' => $status,
     ]);
 }
+
+function couponOptions(): array
+{
+    return db()
+        ->query(
+            'SELECT id, code, amount, status
+             FROM coupons
+             ORDER BY code, id'
+        )
+        ->fetchAll();
+}
