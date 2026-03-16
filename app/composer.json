@@ -1,0 +1,10 @@
+{
+  "name": "simonecardile/docker-php-mysql-mini-stack",
+  "type": "project",
+  "require": {
+    "phpmailer/phpmailer": "^6.10"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

@@ -6,10 +6,13 @@ require_once __DIR__ . '/../src/helpers.php';
 require_once __DIR__ . '/../src/user_repository.php';
 require_once __DIR__ . '/../src/coupon_repository.php';
 require_once __DIR__ . '/../src/order_repository.php';
+require_once __DIR__ . '/../src/mailer.php';
 
 $errors = [];
 $users = userOptions();
 $coupons = couponOptions();
+
+$mailStatus = (string) ($_GET['mail'] ?? '');
 
 if (isPost()) {
     $userId = (int) ($_POST['user_id'] ?? 0);
@@ -26,6 +29,18 @@ if (isPost()) {
     if ($errors === []) {
         try {
             orderCreate($userId, $couponId, $orderNumber, $total, $status);
+
+            $user = userFind($userId);
+
+            if ($user !== null) {
+                try {
+                    sendOrderConfirmationEmail($user, $orderNumber, $total, $status);
+                    redirect('/orders.php?mail=sent');
+                } catch (Throwable $e) {
+                    redirect('/orders.php?mail=failed');
+                }
+            }
+
             redirect('/orders.php');
         } catch (Throwable $e) {
             $errors[] = 'Unable to create order: ' . $e->getMessage();
@@ -102,6 +117,14 @@ $orders = orderAll();
         <a href="/coupons.php">Coupons</a>
         <a href="http://localhost:8081" target="_blank" rel="noreferrer">Adminer</a>
     </div>
+
+    <?php if ($mailStatus === 'sent'): ?>
+        <p style="color: green; font-weight: bold;">Order created and confirmation email sent.</p>
+    <?php endif; ?>
+
+    <?php if ($mailStatus === 'failed'): ?>
+        <p style="color: #b00020; font-weight: bold;">Order created, but email sending failed.</p>
+    <?php endif; ?>
 
     <?php if ($errors !== []): ?>
         <div class="error">
