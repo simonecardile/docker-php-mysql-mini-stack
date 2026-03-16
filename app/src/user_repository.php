@@ -64,3 +64,10 @@ function userDelete(int $id): void
     $statement = db()->prepare('DELETE FROM users WHERE id = :id');
     $statement->execute(['id' => $id]);
 }
+
+function userOptions(): array
+{
+    return db()
+        ->query('SELECT id, first_name, last_name, email FROM users ORDER BY first_name, last_name, id')
+        ->fetchAll();
+}

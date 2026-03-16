@@ -69,6 +69,7 @@ try {
 
     <div class="nav">
         <a href="/users.php">Users</a>
+        <a href="/coupons.php">Coupons</a>
         <a href="http://localhost:8081" target="_blank" rel="noreferrer">Adminer</a>
         <a href="http://localhost:8025" target="_blank" rel="noreferrer">Mailpit</a>
     </div>

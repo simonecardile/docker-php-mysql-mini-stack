@@ -40,3 +40,32 @@ function userFormValidate(string $firstName, string $lastName, string $email): a
 
     return $errors;
 }
+
+function couponFormValidate(int $userId, string $code, string $amount, string $status): array
+{
+    $errors = [];
+
+    if ($userId <= 0) {
+        $errors[] = 'User is required.';
+    }
+
+    if ($code === '') {
+        $errors[] = 'Code is required.';
+    }
+
+    if ($amount === '') {
+        $errors[] = 'Amount is required.';
+    }
+
+    if ($amount !== '' && !is_numeric($amount)) {
+        $errors[] = 'Amount must be numeric.';
+    }
+
+    $allowedStatuses = ['available', 'used', 'expired'];
+
+    if (!in_array($status, $allowedStatuses, true)) {
+        $errors[] = 'Status is invalid.';
+    }
+
+    return $errors;
+}
